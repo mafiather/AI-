@@ -20,7 +20,7 @@ go run main.go
 
 -总目录: go run . 把所有BACKEND依赖启动
 
--client目录，启动RedNoteServerMCP，Request：
+-client目录，启动RedNoteServerMCP，Request，**Request代码第10行要配置你自己的大模型key：
 
 py RedNoteServerMCP.py
 py Request.py
