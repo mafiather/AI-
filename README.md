@@ -9,7 +9,7 @@
 
 <img width="1200" height="2257" alt="微信图片_20260731131037_194_5" src="https://github.com/user-attachments/assets/30fdeb4f-ddca-4ef3-9e83-8b2185e2089b" />
 
-底层BACKEND接口代码，借鉴参考xpzouying xiaohongshu-mcp，详情可以去他的storeware看看
+底层BACKEND代码，借鉴参考xpzouying xiaohongshu-mcp，详情可以去他的storeware看看
 
 AGENT启动步骤:
 1.win+R CMD窗口输入以下命令:
@@ -19,7 +19,8 @@ go run main.go
 
 -总目录: go run . 把所有BACKEND依赖启动
 
--client目录，启动RedNoteServerMCP.py，Request.py
+-client目录，启动RedNoteServerMCP，Request：
+
 py RedNoteServerMCP.py
 py Request.py
 
