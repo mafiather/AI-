@@ -1,0 +1,16 @@
+1.目前登录模块没完善，第一次使用都要运行main.go文件登录，之后就能长期使用
+CMD命令: go run main.go
+
+2.主目录，启动所有BACKEND文件
+CMD命令: go run .
+
+3.client目录，启动RedNoteServerMCP.py，Request.py
+CMD命令: py RedNoteServerMCP.py
+py Request.py
+
+**注意，Request.py文件第十行配置LLM 的地方，配置你自己的大模型KEY
+
+现在你就可以打开autoCreateRedNote.html页面来使用了！
+
+
+

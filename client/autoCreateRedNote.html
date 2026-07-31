@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小📕📕一键发布</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(255, 36, 66, 0.12);
+            padding: 48px 40px;
+            border: 1px solid #ffe0e0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #ff2442;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 15px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .form-group label span {
+            color: #ff2442;
+            margin-right: 4px;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 16px;
+            border: 1.5px solid #ffd1d1;
+            border-radius: 14px;
+            background: #fffafa;
+            color: #333;
+            outline: none;
+            transition: all 0.3s ease;
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            border-color: #ff2442;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(255, 36, 66, 0.08);
+        }
+
+        textarea::placeholder, input::placeholder {
+            color: #c0c0c0;
+            font-size: 15px;
+        }
+
+        #contentInput {
+            min-height: 140px;
+        }
+
+        #resultOutput {
+            min-height: 180px;
+            background: #fff8f8;
+        }
+
+        .btn-wrap {
+            text-align: center;
+            margin: 32px 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff2442 0%, #ff4d6d 100%);
+            color: #ffffff;
+            border: none;
+            padding: 16px 56px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(255, 36, 66, 0.35);
+            letter-spacing: 2px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(255, 36, 66, 0.45);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ffb3b3;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255,255,255,0.4);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>小📕📕一键发布</h1>
+            <p>输入内容描述，AI 自动生成图片和文案并发布📕📕笔记</p>
+        </div>
+
+        <div class="form-group">
+            <label><span>*</span>内容描述</label>
+            <textarea id="contentInput" placeholder="请输入想生成的📕📕内容描述，例如：帮我写一篇关于夏日防晒的笔记，标题要吸引人..."></textarea>
+        </div>
+
+        <div class="btn-wrap">
+            <button id="publishBtn" onclick="publishArticle()">一键发布📕📕</button>
+        </div>
+
+        <div class="form-group">
+            <label>生成结果</label>
+            <textarea id="resultOutput" placeholder="生成结果将显示在这里..." readonly></textarea>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_URL = "http://localhost:8009/article";
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 3000);
+        }
+
+        async function publishArticle() {
+            const input = document.getElementById("contentInput");
+            const output = document.getElementById("resultOutput");
+            const btn = document.getElementById("publishBtn");
+            const message = input.value.trim();
+
+            if (!message) {
+                showToast("请先输入内容描述");
+                input.focus();
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span>发布中...';
+            output.value = "正在生成并发布，请稍候...";
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (!response.ok) {
+                    const errText = await response.text();
+                    throw new Error(`请求失败 (${response.status}): ${errText}`);
+                }
+
+                const data = await response.json();
+                output.value = data.resp || "未返回内容";
+                showToast("发布成功！");
+            } catch (error) {
+                console.error(error);
+                output.value = "发布失败，请检查后端服务是否已启动（python Request.py）\n错误详情：\n" + error.message;
+                showToast("发布失败，请查看控制台");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = "一键发布📕📕";
+            }
+        }
+
+        // 支持 Ctrl+Enter 快捷提交
+        document.getElementById("contentInput").addEventListener("keydown", function(e) {
+            if (e.ctrlKey && e.key === "Enter") {
+                publishArticle();
+            }
+        });
+    </script>
+</body>
+</html>
