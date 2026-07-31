@@ -11,6 +11,7 @@
 
 底层BACKEND代码，借鉴参考xpzouying xiaohongshu-mcp，详情可以去他的storeware看看
 
+
 AGENT启动步骤:
 1.win+R CMD窗口输入以下命令:
 
@@ -24,7 +25,10 @@ go run main.go
 py RedNoteServerMCP.py
 py Request.py
 
+
 2.所有代码都运行后，当你看到CMD窗口显示这个说明已经小红薯AGENT已经启动了，接下来你就可以在页面autoCreateRedNote.html一键发布你想要的文章啦
 <img width="1890" height="904" alt="7921a682-2c97-402d-aada-9d182a4bfaf2" src="https://github.com/user-attachments/assets/0dd727b0-7808-4b06-9597-1e3ec99aacc2" />
+
+3.后续有空会增加更多的功能，你也可以在RedNoteServerMCP.py121行DIY自己想要的功能
 
 
